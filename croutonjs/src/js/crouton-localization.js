@@ -789,6 +789,7 @@ function CroutonLocalization(language) {
 			"choose one": "Select one:",
 			"widen search": "Widen Search",
 			"cancel search": "Cancel Search",
+			"address_format": "{location_street}, {location_municipality}, {location_province}, {location_postal_code_1}",
 		},
 		"es-US": {
 			"days_of_the_week": ["", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
@@ -1028,7 +1029,7 @@ function CroutonLocalization(language) {
 			"cancel search": "Annuler la recherche",
 		},
 		"it-IT": {
-			"days_of_the_week": ["", "Domenica", " Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"],
+			"days_of_the_week": ["", "Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"],
 			"weekday": "Giorno",
 			"city": "Città",
 			"cities": "Città",
@@ -1044,15 +1045,15 @@ function CroutonLocalization(language) {
 			"neighborhood": "Quartiere",
 			"near_me": "Vicino a me",
 			"text_search": "Ricerca testuale",
-			"click_search": "Fare click su cerca",
+			"click_search": "Fai clic su Cerca",
 			"pan_and_zoom": "Panoramica e zoom",
 			"languages": "Lingue",
 			"common_needs": "Bisogni comuni",
-			"meeting_count": "Incontri settimanali:",
+			"meeting_count": "Riunioni settimanali:",
 			"venue_types": "Tipologia di locali",
 			"venue_type_choices": {
-				IN_PERSON: "Riunione fisica",
-				VIRTUAL: "Riunione virtuale",
+				IN_PERSON: "In presenza",
+				VIRTUAL: "Online",
 			},
 			"service_body_types": {
 				AS: "Comitato area",
@@ -1070,21 +1071,21 @@ function CroutonLocalization(language) {
 			'css-floatdirection': '',
 			'all': 'Tutti',
 			'menu': "Menu",
-			'search for meetings': 'Search for meetings',
+			'search for meetings': 'Cerca riunioni',
 			'search by location': 'Cerca per posizione',
-			'show meetings near...': 'Mostra incontri nelle vicinanze..',
-			'closest meetings': "Riunioni più ravvicinati",
+			'show meetings near...': 'Mostra le riunioni vicino a…',
+			'closest meetings': "Riunioni più vicine",
 			'filter meetings': 'Filtrare le riunioni',
 			'visible meeting list': 'Elenco riunioni visibile',
 			'enter a city or zip code': 'Inserire una città o un codice postale',
 			'toggle fullscreen mode': 'Attiva/disattiva la modalità a schermo intero',
-			'close': "Close",
+			'close': "Chiudi",
 			"bmlt2ics": "Aggiungi al tuo calendario",
-			'meeting page': "Meeting Page",
-			'meeting details': "Meeting Details",
-			'report update': "Report an Update",
-			'filter by visibility': "List only these meetings",
-			'go': "Go!",
+			'meeting page': "Pagina della riunione",
+			'meeting details': "Dettagli della riunione",
+			'report update': "Segnala un aggiornamento",
+			'filter by visibility': "Mostra solo queste riunioni",
+			'go': "Vai",
 			"distance": "Distanza",
 			"get_directions": "Ottieni Indicazioni",
 			"select_map_app": "Seleziona App Mappe",
@@ -1098,8 +1099,32 @@ function CroutonLocalization(language) {
 			"address_lookup_fail": "L'indirizzo non è stato trovato. Per favore riprova.",
 			"favorites": "Preferiti",
 			"choose one": "Scegline uno",
-			"widen search": "Ricerca larga",
+			"widen search": "Allarga la ricerca",
 			"cancel search": "Annulla ricerca",
+			"address": "Indirizzo",
+			"adjust search": "Affina la ricerca",
+			"all meetings": "Tutte le riunioni",
+			"approx. number of meetings in result": "Numero approssimativo di riunioni trovate",
+			"back": "Indietro",
+			"comments": "Note",
+			"contact": "Contatto",
+			"facility is temporarily closed": "SEDE TEMPORANEAMENTE CHIUSA",
+			"join this meeting online": "Partecipa online",
+			"km": "km",
+			"location": "Luogo",
+			"meeting info": "Informazioni sulla riunione",
+			"meets in person": "IN PRESENZA",
+			"meets virtually": "ONLINE",
+			"meets virtually and in person": "IN PRESENZA E ONLINE",
+			"miles": "miglia",
+			"more info": "Altre informazioni",
+			"open search dialog": "Apri la ricerca",
+			"remember my choice": "Ricorda la mia scelta",
+			"this meeting is in": "Questa riunione fa parte di",
+			"this number represents": "Questo numero indica",
+			"upcoming meetings": "Prossime riunioni",
+			"zoomed-out-message": "L'area in cui ricerchi è troppo ampia. Ingrandisci la mappa o fai una nuova ricerca.",
+			"address_format": "{location_street}, {location_postal_code_1} {location_municipality} ({location_sub_province})",
 		},
 		"nl-NL": {
 			"days_of_the_week": ["", "Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag"],
@@ -1540,6 +1565,24 @@ CroutonLocalization.prototype.getWord = function(word) {
 	}
 	return ret;
 };
+
+// Builds a meeting address from the language's "address_format" template, e.g.
+// "{location_street}, {location_postal_code_1} {location_municipality} ({location_sub_province})".
+// Comma-separated segments whose fields are all empty are dropped, as are empty brackets.
+CroutonLocalization.prototype.formatAddress = function(meeting) {
+	let format = this.words[this.language]['address_format'];
+	if (typeof format !== 'string' || format.trim() === '') format = this.words['en-US']['address_format'];
+	const field = (name) => (meeting[name] == null ? '' : String(meeting[name]).trim());
+	return format.split(',').map((segment) => {
+		const names = [...segment.matchAll(/\{(\w+)\}/g)].map((match) => match[1]);
+		if (names.length > 0 && names.every((name) => field(name) === '')) return '';
+		return segment
+			.replace(/\{(\w+)\}/g, (match, name) => field(name))
+			.replace(/\(\s*\)|\[\s*\]/g, '')
+			.replace(/\s+/g, ' ')
+			.trim();
+	}).filter((segment) => segment !== '').join(', ');
+}
 
 CroutonLocalization.prototype.getVenueType = function(type) {
 	return this.words[this.language]['venue_type_choices'][type];

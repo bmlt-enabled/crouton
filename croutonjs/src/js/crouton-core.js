@@ -732,13 +732,7 @@ function Crouton(config) {
 			meetingData[m]['venue_type'] = parseInt(meetingData[m]['venue_type']);
 			meetingData[m]['venue_type_name'] = getVenueTypeName(meetingData[m]);
 			meetingData[m]['formats_expanded'] = formats_expanded.sortByKey('name');
-			const addressParts = [
-				meetingData[m]['location_street'],
-				meetingData[m]['location_municipality'].trim(),
-				meetingData[m]['location_province'].trim(),
-				meetingData[m]['location_postal_code_1'].trim()
-			].filter((value)=>value!=="");
-			meetingData[m]['formatted_address'] = addressParts.join(", ");
+			meetingData[m]['formatted_address'] = self.localization.formatAddress(meetingData[m]);
 			meetingData[m]['formatted_location_info'] =
 				meetingData[m]['location_info'] != null
 					? meetingData[m]['location_info'].replace('/(http|https):\/\/([A-Za-z0-9\._\-\/\?=&;%,]+)/i', '<a style="text-decoration: underline;" href="$1://$2" target="_blank">$1://$2</a>')
