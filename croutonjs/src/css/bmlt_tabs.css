@@ -136,7 +136,10 @@ span.bmlt_tabs_group_count {
 	-moz-hyphens: none;
 	hyphens: none;
 }
-
+.crouton-language-flag {
+	padding-inline-start: 5px;
+	height: 1em;
+}
 #bmlt-tabs .virtual .bmlt-column1 {
 	text-align: start;
 	width: 20%;

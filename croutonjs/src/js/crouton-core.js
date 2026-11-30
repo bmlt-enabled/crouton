@@ -5,6 +5,7 @@ crouton_Handlebars.registerHelper("enrich", () => '');
 crouton_Handlebars.registerHelper("log", (x) => console.log(x));
 crouton_Handlebars.registerHelper('selectFormatPopup', () => "formatPopup");
 crouton_Handlebars.registerHelper('selectObserver', () => "observerTemplate");
+window.croutonScript = document.currentScript.src;
 
 /**
  * There must be exactly one crouton instance per page.
@@ -12,6 +13,7 @@ crouton_Handlebars.registerHelper('selectObserver', () => "observerTemplate");
  */
 function Crouton(config) {
 	const self = this;
+	self.script = window.croutonScript.slice(0, window.croutonScript.lastIndexOf('/'));
 	self.ready = false;
 	self.filtering = false;
 	self.masterFormatCodes = [];

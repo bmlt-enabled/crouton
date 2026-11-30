@@ -175,11 +175,15 @@ task('fonts', function () {
     return src('croutonjs/src/fonts/*', { encoding: false })
         .pipe(dest('croutonjs/dist/fonts'));
 });
+task('flags', function () {
+    return src('croutonjs/src/flags/*', { encoding: false })
+        .pipe(dest('croutonjs/dist/flags'));
+});
 task('npm-meta', function () {
     return src(['croutonjs/package.json', 'croutonjs/README.md'])
         .pipe(dest(distDir));
 });
-task('default', series('templates', 'js-files', 'js-gmaps-files', 'js-files-nojquery', 'jsFilesLeafletMap', 'css-files', 'css-core-files', 'css-leaflet-files', 'themes', 'fonts', 'npm-meta'));
+task('default', series('templates', 'js-files', 'js-gmaps-files', 'js-files-nojquery', 'jsFilesLeafletMap', 'css-files', 'css-core-files', 'css-leaflet-files', 'themes', 'fonts', 'flags', 'npm-meta'));
 task('watch', () => {
 	watch([
 		'croutonjs/src/templates/*.hbs'

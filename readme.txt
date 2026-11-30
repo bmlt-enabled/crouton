@@ -38,6 +38,7 @@ https://demo.bmlt.app/crouton
 == Changelog ==
 
 = 4.3.7 =
+* Added {{flag}} helpers to highlight languages.
 * Performance improvements.
 
 = 4.3.6 =
