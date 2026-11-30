@@ -789,7 +789,6 @@ function CroutonLocalization(language) {
 			"choose one": "Select one:",
 			"widen search": "Widen Search",
 			"cancel search": "Cancel Search",
-			"address_format": "{location_street}, {location_municipality}, {location_province}, {location_postal_code_1}",
 		},
 		"es-US": {
 			"days_of_the_week": ["", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
@@ -1124,7 +1123,6 @@ function CroutonLocalization(language) {
 			"this number represents": "Questo numero indica",
 			"upcoming meetings": "Prossime riunioni",
 			"zoomed-out-message": "L'area in cui ricerchi è troppo ampia. Ingrandisci la mappa o fai una nuova ricerca.",
-			"address_format": "{location_street}, {location_postal_code_1} {location_municipality} ({location_sub_province})",
 		},
 		"nl-NL": {
 			"days_of_the_week": ["", "Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag"],
@@ -1565,24 +1563,6 @@ CroutonLocalization.prototype.getWord = function(word) {
 	}
 	return ret;
 };
-
-// Builds a meeting address from the language's "address_format" template, e.g.
-// "{location_street}, {location_postal_code_1} {location_municipality} ({location_sub_province})".
-// Comma-separated segments whose fields are all empty are dropped, as are empty brackets.
-CroutonLocalization.prototype.formatAddress = function(meeting) {
-	let format = this.words[this.language]['address_format'];
-	if (typeof format !== 'string' || format.trim() === '') format = this.words['en-US']['address_format'];
-	const field = (name) => (meeting[name] == null ? '' : String(meeting[name]).trim());
-	return format.split(',').map((segment) => {
-		const names = [...segment.matchAll(/\{(\w+)\}/g)].map((match) => match[1]);
-		if (names.length > 0 && names.every((name) => field(name) === '')) return '';
-		return segment
-			.replace(/\{(\w+)\}/g, (match, name) => field(name))
-			.replace(/\(\s*\)|\[\s*\]/g, '')
-			.replace(/\s+/g, ' ')
-			.trim();
-	}).filter((segment) => segment !== '').join(', ');
-}
 
 CroutonLocalization.prototype.getVenueType = function(type) {
 	return this.words[this.language]['venue_type_choices'][type];
