@@ -197,35 +197,11 @@ function Crouton(config) {
 				if (data.length === 2) {
 					self.meetingData = self.meetingData.concat(data[1]['meetings']);
 				}
-				self.meetingData = self.translateMeetings(self.meetingData, self.config['short_language'], self.config['native_lang'], self.config['translate_fields']);
 				cb && cb();
 				self.fireReady();
 			});
 	};
-	self.translateMeetings = function(meetings, short_language, native_lang, translate_fields) {
-		if (short_language === native_lang) return meetings;
-		if (!translate_fields || translate_fields.length === 0) return meetings;
-		translationPromises = translate_fields.map(function(field) {
-			const values = getUniqueValuesOfKey(meetings, field);
-			return new Promise(function(resolve, reject) {
-				const url = self.config['root_server'] + '/client_interface/jsonp/?switcher=GetTranslation&lang_enum=' + short_language + '&key_string=' + values.join(',');
-				fetchJsonp(url).then(function(response) {
-					resolve(response.json());
-				});
-			});
-		});
-		Promise.all(translationPromises).then(function(translations) {
-			meetings.forEach(function(meeting) {
-				for (i=0; i<translations.length; i++) {
-					const field = translate_fields[i];
-					if (meeting[field] && meeting[field] !== '' && meeting[field] in translations[i] && translations[i][meeting[field]] !== '') {
-						meeting[field] = translations[i][meeting[field]];
-					}
-				}
-			})
-		});
-		return meetings;
-	}
+
 	self.meetingSearch = function(cb=null) {
 		let url = '/client_interface/jsonp/?switcher=GetSearchResults&get_used_formats&lang_enum=' + self.config['short_language'];
 
