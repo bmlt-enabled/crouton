@@ -477,6 +477,8 @@ if (!class_exists("Crouton\TableAdmin")) {
                                 <li>formatKeys (list of formats with a popup containing all format descriptions)</li>
                                 <li>formatNames (Each format name listed with a popup containing the format description)</li>
                                 <li>formatDescriptions (list of format descriptions)</li>
+                                <li>flag (Flag icon for the country associated with the of the meeting - this is a helper not a partial - no ">")</li>
+                                <li>circle-flag (Circular flag icon for the country associated with the of the meeting - this is a helper not a partial - no ">")</li>
                             </ul>
                             <h2>Including a Map</h2>
                             <p>To include a map in the meeting details, use the "crouton_map" helper function, ie, {{{crouton_map}}}.
