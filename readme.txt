@@ -40,6 +40,7 @@ https://demo.bmlt.app/crouton
 = 4.3.7 =
 * Added {{flag}} helpers to highlight languages.
 * Performance improvements.
+* Corrected Italian translations.
 
 = 4.3.6 =
 * Change Danish language short code to "da".
