@@ -91,6 +91,7 @@ span.bmlt_tabs_group_count {
 .bmlt-data-row.oddRow {
 	background: #FFF;
 }
+#bmlt-tabs .meeting-group { content-visibility: auto; contain-intrinsic-size: auto 400px; }
 #bmlt-tabs td {
 /* border-top: 0; */
 	padding: .8em;
@@ -135,7 +136,14 @@ span.bmlt_tabs_group_count {
 	-moz-hyphens: none;
 	hyphens: none;
 }
-
+.crouton-language-flag {
+	padding-inline-start: 5px;
+	height: 1em;
+}
+.crouton-language-circle {
+	padding-inline-start: 5px;
+	height: 1em;
+}
 #bmlt-tabs .virtual .bmlt-column1 {
 	text-align: start;
 	width: 20%;

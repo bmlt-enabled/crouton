@@ -5,6 +5,7 @@ crouton_Handlebars.registerHelper("enrich", () => '');
 crouton_Handlebars.registerHelper("log", (x) => console.log(x));
 crouton_Handlebars.registerHelper('selectFormatPopup', () => "formatPopup");
 crouton_Handlebars.registerHelper('selectObserver', () => "observerTemplate");
+window.croutonScript = document.currentScript.src;
 
 /**
  * There must be exactly one crouton instance per page.
@@ -12,6 +13,7 @@ crouton_Handlebars.registerHelper('selectObserver', () => "observerTemplate");
  */
 function Crouton(config) {
 	const self = this;
+	self.script = window.croutonScript.slice(0, window.croutonScript.lastIndexOf('/'));
 	self.ready = false;
 	self.filtering = false;
 	self.masterFormatCodes = [];
@@ -19,7 +21,7 @@ function Crouton(config) {
 	self.distanceTabAllowed = false;
 	self.favoritesOn = false;
 	self.config = {
-		version: '4.3.6',             // CroutonJS version for debugging
+		version: '4.3.8',             // CroutonJS version for debugging
 		on_complete: null,            // Javascript function to callback when data querying is completed.
 		root_server: null,			  // The root server to use.
 		placeholder_id: "bmlt-tabs",  // The DOM id that will be used for rendering
@@ -367,12 +369,12 @@ function Crouton(config) {
 		self.highlightButton("#groupingButton_" + field);
 		jQuery('.bmlt-page').each(function (index) {
 			self.hidePage("#" + this.id);
-			self.showPage("#byfield_" + field);
-			jQuery("#byfield_" + field).find('.meeting-group').each(function(index) {
-				if (jQuery(this).find(".bmlt-data-row.hide").length === jQuery(this).find(".bmlt-data-row").length)
-					jQuery(this).addClass("hide");
-				else jQuery(this).removeClass('hide');
-			});
+		});
+		self.showPage("#byfield_" + field);
+		jQuery("#byfield_" + field).find('.meeting-group').each(function(index) {
+			if (jQuery(this).find(".bmlt-data-row.hide").length === jQuery(this).find(".bmlt-data-row").length)
+				jQuery(this).addClass("hide");
+			else jQuery(this).removeClass('hide');
 		});
 	}
 	self.mapView = function() {
