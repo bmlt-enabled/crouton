@@ -115,11 +115,11 @@ function CroutonHandlebarsExtensions() {
 		});
 
 		crouton_Handlebars.registerHelper('flag', function(data, options) {
-			return data['formats_expanded'].filter((format) => format['type']==='LANG').reduce(
+			return this['formats_expanded'].filter((format) => format['type']==='LANG').reduce(
 				(acc, format) => acc + '<img class="crouton-language-flag" src="' + crouton.script + '/flags/flat-language-' +  format['key'] + '.svg" title="' + format['description'] + '" alt="' + format['name'] + '" />', '')
 		});
 		crouton_Handlebars.registerHelper('circle-flag', function(data, options) {
-			return data['formats_expanded'].filter((format) => format['type']==='LANG').reduce(
+			return this['formats_expanded'].filter((format) => format['type']==='LANG').reduce(
 				(acc, format) => acc + '<img class="crouton-language-circle" src="' + crouton.script + '/flags/circle-language-' +  format['key'] + '.svg" title="' + format['description'] + '" alt="' + format['name'] + '" />', '')
 		});
 
