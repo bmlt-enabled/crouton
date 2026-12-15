@@ -459,6 +459,13 @@ function MapDelegate(config) {
 			),
 			L.bind(function (data) {
 				if (data && data.length) {
+					// Nominatim favors exact name matches (e.g. a shop named "Howell")
+					// over far more significant places (Howell Township), so rank by importance.
+					data.sort(
+						(a, b) =>
+							(parseFloat(b.importance) || 0) -
+							(parseFloat(a.importance) || 0),
+					);
 					results = data.reduce(function (carry, d) {
 						if (
 							!carry.find((item) => item.name === d.display_name)

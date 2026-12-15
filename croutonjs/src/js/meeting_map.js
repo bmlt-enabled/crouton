@@ -556,7 +556,10 @@ function MeetingMap(inConfig) {
 		});
 	}
 	function chooseResponse(modalName, resp, callback) {
-		if (jQuery('#'+modalName).is(":hidden")) {
+		// A modal that is not attached to the document (e.g. before it is first opened)
+		// matches nothing, and jQuery's .is(":hidden") is false for an empty set.
+		const modal = jQuery('#'+modalName);
+		if (modal.length === 0 || modal.is(":hidden")) {
 			callback(resp, 0);
 			return;
 		}
