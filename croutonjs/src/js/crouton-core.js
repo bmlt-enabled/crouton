@@ -110,6 +110,7 @@ function Crouton(config) {
 		groups: false,
 		details_table: false,
 		focusedMeetingPopupZoomLevel: 14,
+		changes_start_date: false,
 	};
 
 	self.setConfig(config);
@@ -203,6 +204,21 @@ function Crouton(config) {
 	};
 
 	self.meetingSearch = function(cb=null) {
+		if (self.config['changes_start_date']) {
+			if (Array.isArray(self.config['changes_start_date'])) {
+				self.config['changes_start_date'] =moment().subtract(self.config['changes_start_date'][0], self.config['changes_start_date'][1]).format('YYYY-MM-DD')
+			}
+			self.config.grouping_buttons = [
+				{'title': 'Changes', 'field': 'change_type'},
+			];
+			self.config.view_by = 'change_type';
+			self.config.has_cites = false;
+			self.config.include_weekday_button = false;
+			self.config.include_cities = false;
+			self.config.show_map = false;
+			self.config.map_page = false;
+			return self.getChanges(cb);
+		}
 		let url = '/client_interface/jsonp/?switcher=GetSearchResults&get_used_formats&lang_enum=' + self.config['short_language'];
 
 		if (self.config['formats']) {
@@ -249,6 +265,85 @@ function Crouton(config) {
 				self.fireReady();
 			});
 		}
+	}
+	self.getChanges = function(cb=null) {
+		if (!self.config['changes_start_date']) {
+			return new Promise(function(resolve, reject) {
+				resolve([]);
+			});
+		}
+		let url = '/client_interface/jsonp/?switcher=GetChanges&start_date=' + self.config['changes_start_date'];
+		if (self.config['service_body'].length > 0) {
+			url += '&service_body_id=' + self.config['service_body'][0];
+		}
+		const url2 = '/client_interface/jsonp/?switcher=GetFormats&lang_enum=' + self.config['short_language'];
+		const promises = [fetchJsonp(this.config['root_server'] + url).then(function(response) { return response.json(); }),
+						  fetchJsonp(this.config['root_server'] + url2).then(function(response) { return response.json(); })];
+		return Promise.all(promises)
+			.then(function(data) {
+				const newMeetings = new Map();
+				const changedMeetings = new Map();
+				const deletedMeetings = new Map();
+				const changes = data[0].sort(function(a, b) {
+					return parseInt(a['date_int']) - parseInt(b['date_int']);
+				});
+				self.formatsData = data[1];
+				changes.forEach(function(change) {
+					switch (change['change_type']) {
+						case 'comdef_change_type_new':
+							newMeetings.set(change['meeting_id'], change['json_data']['after']);
+							break;
+						case 'comdef_change_type_change':
+							if (newMeetings.has(change['meeting_id'])) {
+								// stays a new meeting, just update the data
+								newMeetings.set(change['meeting_id'], change['json_data']['after']);
+							} else {
+								const details = changedMeetings.has(change['meeting_id']) ? changedMeetings.get(change['meeting_id'])['change_details'] : [];
+								details.push(change['details']);
+								change['json_data']['after']['change_details'] = details;
+								changedMeetings.set(change['meeting_id'], change['json_data']['after']);
+							}
+							break;
+						case 'comdef_change_type_delete':
+							if (newMeetings.has(change['meeting_id'])) {
+								// like it never existed
+								newMeetings.delete(change['meeting_id']);
+								break;
+							}
+							if (changedMeetings.has(change['meeting_id'])) {
+								changedMeetings.delete(change['meeting_id']);
+							}
+							deletedMeetings.set(change['meeting_id'], change['json_data']['before']);
+							break;
+						default:
+							break;
+					}
+				});
+			newMeetings.forEach(function(meeting, id) { meeting['change_type'] = 'new'; });
+			changedMeetings.forEach(function(meeting, id) { meeting['change_type'] = 'changed'; });
+			deletedMeetings.forEach(function(meeting, id) { meeting['change_type'] = 'deleted'; });
+			self.meetingData = [...newMeetings.values(), ...changedMeetings.values(), ...deletedMeetings.values()].sort(function(a, b) {
+				let dayA = a['weekday_tinyint'];
+				let dayB = b['weekday_tinyint'];
+				if (dayA !== dayB) {
+					return dayB - dayA;
+				}
+				let timeA = a['start_time'];
+				let timeB = b['start_time'];
+				return timeB > timeA ? 1 : (timeB < timeA ? -1 : 0);
+			});
+			self.meetingData.forEach(function(meeting) {
+				if (meeting['formats']) {
+					meeting['format_shared_id_list'] = meeting['formats'].reduce(function(prev, format) {
+						return prev + (prev ? ',' : '') + self.formatsData.find((f) => f['key_string'] === format)['id'];
+					}, '');
+					meeting['formats'] = meeting['formats'].join(',');
+					meeting['comments'] = meeting['comments'] || '';
+				}
+			});
+			cb && cb();
+			self.fireReady();
+		});
 	}
 	self.readyListener = [];
 	/**
@@ -506,6 +601,7 @@ function Crouton(config) {
 			jQuery(this).text(text);
 		});
 		jQuery(addLive('#bmlt_tabs_meeting_count')).text(meetingCount);
+		jQuery(addLive('#bmlt_tabs_changes_start_date')).text(self.config['changes_start_date'] ? self.config['changes_start_date'] : '');
 		jQuery(addLive('#bmlt_tabs_group_count')).each(function(){
 			const filteredMeetings = (showingNow!==null) ? self.meetingData.filter((m) => showingNow.includes(m.id_bigint)) : self.meetingData;
 			const groups = self.config.groups ? filteredMeetings : self.convertToGroups([...filteredMeetings]);
@@ -1366,6 +1462,17 @@ Crouton.prototype.render = function(doMeetingMap = false, fitBounds=true) {
 							groupingButtonsDataSorted[groupByName][self.localization.getWord('Sorted by Distance')].group = [...self.meetingData].filter(m => m.venue_type != 2);
 						}
 						groupingButtonsDataSorted[groupByName][self.localization.getWord('Sorted by Distance')].accordionState = 'non-collapsable';
+						continue;
+					} else if (groupByName.startsWith('change_type')) {
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('New Meetings')] = {};
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('New Meetings')].group = groupingButtonsData[groupByName]['new'];
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('New Meetings')].accordionState = '';
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Meetings Ended')] = {};
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Meetings Ended')].group = groupingButtonsData[groupByName]['deleted'];
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Meetings Ended')].accordionState = 'closed strikethrough';
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Updated Meetings')] = {};
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Updated Meetings')].group = groupingButtonsData[groupByName]['changed'];
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Updated Meetings')].accordionState = 'closed';
 						continue;
 					}
 					var sortKey = [];

@@ -794,3 +794,11 @@ span.crouton-favorite {
     vertical-align: -0.2em;
     line-height: .1!important;
 }
+#groupingButton_change_type {
+	display: none;
+}
+.strikethrough .bmlt-data-row {
+	text-decoration: line-through;
+  	text-decoration-color: red;
+  	text-decoration-thickness: 2px;
+}
