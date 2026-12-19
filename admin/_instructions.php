@@ -12,6 +12,8 @@
 				<li><code>[bmlt_map]</code> -- generates a map-based interface suitible for mobile devices.  Queries to the BMLT database, along with the available filters, are control by the usual <code>[bmlt_tabs]</code> parameters.</li>
 				<li><code>[crouton_tabs]</code> -- generates a table-based interface from which geographic (text search or device location) queries can be made. See "Map Search" below for details.</li>
 				<li><code>[init_crouton]</code> -- Do not generate a list, but make the seach results available for the summary shortcodes listed below.</li>
+				<li><code>[bmlt_changes]</code> -- Rather that reading the current meetings, this shortcode displays a list of recent changes.</li>
+			</ul></li>
 			</ul></li>
 			<li><p><b>Secondary Shortcodes</b><p>
 			<p>These shortcodes can be used to place additional/summary info about the meetings</p>
@@ -19,6 +21,7 @@
 				<li><code>[meeting_count]</code></li>
             	<li><code>[group_count]</code></li>
             	<li><code>[service_body_names]</code></li>
+				<li><code>[changes_start_date]</code></li>
 				<li><code>[bmlt_handlebar]</code></li>
 			</ul>
 			The shortcode <code>[root_service_body]</code> can be used to display the name (or other field) of the root service body.  This is particularly useful when the root service body is specified in the query string of the URL, allowing the meeting list to be titled based on the name or description of the service body.

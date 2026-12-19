@@ -21,7 +21,7 @@ function Crouton(config) {
 	self.distanceTabAllowed = false;
 	self.favoritesOn = false;
 	self.config = {
-		version: '4.3.10',             // CroutonJS version for debugging
+		version: '4.4.0',             // CroutonJS version for debugging
 		on_complete: null,            // Javascript function to callback when data querying is completed.
 		root_server: null,			  // The root server to use.
 		placeholder_id: "bmlt-tabs",  // The DOM id that will be used for rendering
@@ -335,11 +335,18 @@ function Crouton(config) {
 			self.meetingData.forEach(function(meeting) {
 				if (meeting['formats']) {
 					meeting['format_shared_id_list'] = meeting['formats'].reduce(function(prev, format) {
-						return prev + (prev ? ',' : '') + self.formatsData.find((f) => f['key_string'] === format)['id'];
+						const f = self.formatsData.find((f) => f['key_string'] === format);
+						if (f) {
+							return prev + (prev ? ',' : '') + f['id'];
+						}
+						return prev;
 					}, '');
 					meeting['formats'] = meeting['formats'].join(',');
-					meeting['comments'] = meeting['comments'] || '';
+				} else {
+					meeting['format_shared_id_list'] = '';
+					meeting['formats'] = '';
 				}
+				meeting['comments'] = meeting['comments'] || '';
 			});
 			cb && cb();
 			self.fireReady();
@@ -830,12 +837,11 @@ function Crouton(config) {
 			meetingData[m]['venue_type'] = parseInt(meetingData[m]['venue_type']);
 			meetingData[m]['venue_type_name'] = getVenueTypeName(meetingData[m]);
 			meetingData[m]['formats_expanded'] = formats_expanded.sortByKey('name');
-			const addressParts = [
-				meetingData[m]['location_street'],
-				meetingData[m]['location_municipality'].trim(),
-				meetingData[m]['location_province'].trim(),
-				meetingData[m]['location_postal_code_1'].trim()
-			].filter((value)=>value!=="");
+			const addressParts = [];
+			if (meetingData[m]['location_street']) addressParts.push(meetingData[m]['location_street'].trim());
+			if (meetingData[m]['location_municipality']) addressParts.push(meetingData[m]['location_municipality'].trim());
+			if (meetingData[m]['location_province']) addressParts.push(meetingData[m]['location_province'].trim());
+			if (meetingData[m]['location_postal_code_1']) addressParts.push(meetingData[m]['location_postal_code_1'].trim());
 			meetingData[m]['formatted_address'] = addressParts.join(", ");
 			meetingData[m]['formatted_location_info'] =
 				meetingData[m]['location_info'] != null
