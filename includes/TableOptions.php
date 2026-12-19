@@ -170,6 +170,9 @@ if (!class_exists("Crouton\TableOptions")) {
                     $this->options[$key] = $value;
                 }
             }
+            if (!isset($this->options['changes_start_date'])) {
+                $this->options['changes_start_date'] = false;
+            }
             require_once(__DIR__."/MapOptions.php");
             $this->map = new MapOptions();
             $this->map->mergeDefaults($this->options);

@@ -97,7 +97,9 @@ function CroutonHandlebarsExtensions() {
 		crouton_Handlebars.registerHelper('isInPersonOrHybrid', function(data, options) {
 			return data['venue_type'] !== venueType.VIRTUAL && !getFormats(data).includes(getMasterFormatId('VM', data)) ? getTrueResult(options, this) : getFalseResult(options, this);
 		});
-
+		crouton_Handlebars.registerHelper('isUpdate', function(data, options) {
+			return Array.isArray(data['change_details']) && data['change_details'].length > 0 ? getTrueResult(options, this) : getFalseResult(options, this);
+		});
 		/**
 		 * Assumes consistent set of venue type formats (enforced for newly edited meetings in root server 2.16.0 or greater)
 		 */

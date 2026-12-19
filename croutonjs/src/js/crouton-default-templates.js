@@ -54,6 +54,14 @@ var croutonDefaultTemplates = {
 		{{> attendVirtual }}
         <br/>
         {{> formatDescriptions }}
+		<br/>
+		{{#isUpdate this}}
+			<h4>{{getWord "Change Details"}}</h4>
+			{{#each this.change_details}}
+				<div class="change-detail">{{this}}</div>
+			{{/each}}
+			<br/>
+		{{/isUpdate}}
         <h4>{{getWord "Contact"}}</h4>
         {{getWord "This meeting is in"}} <a href="{{serviceBodyUrl}}">{{serviceBodyName}}</a><br/>
 		{{> offerIcsButton}}`,
