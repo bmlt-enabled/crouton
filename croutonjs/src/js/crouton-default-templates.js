@@ -82,6 +82,7 @@ var croutonDefaultTemplates = {
 	</div>
 	`,
 	meeting_times_template: `
+		{{#isNew this}}<div aria-hidden='true' style='font-style:bold;'>&#11088;New Meeting</div>{{/isNew}}
 		<div class="bmlt-meeting-day-favorite">
 			<div class="bmlt-day">{{this.formatted_day}}</div>
 			<div class="favorite-icon">{{favoriteIcon this}}</div>

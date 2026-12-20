@@ -227,6 +227,7 @@ if (!class_exists("Crouton\TablePublic")) {
                         if (!isset($atts['changes_start_date'])) {
                             $atts['changes_start_date'] = ["1", "month"];
                         }
+                        $atts['changes_table'] = true;
                         $script = $this->renderTable($atts);
                         break;
                     case 'bmlt_handlebar':

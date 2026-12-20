@@ -111,6 +111,7 @@ function Crouton(config) {
 		details_table: false,
 		focusedMeetingPopupZoomLevel: 14,
 		changes_start_date: false,
+		changes_table: false,
 	};
 
 	self.setConfig(config);
@@ -198,27 +199,28 @@ function Crouton(config) {
 				if (data.length === 2) {
 					self.meetingData = self.meetingData.concat(data[1]['meetings']);
 				}
+				if (self.config['changes_start_date']) {
+					self.getChanges(function(changedMeetings) {
+						changedMeetings.forEach(function(meeting) {
+							const found = self.meetingData.find((m) => m.id_bigint === meeting.id_bigint);
+							if (found) {
+								found.change_type = meeting.change_type;
+								if (meeting.change_details) {
+									found.change_details = meeting.change_details;
+								}
+							}
+						});
+						cb && cb();
+						self.fireReady();
+					});
+					return;
+				}
 				cb && cb();
 				self.fireReady();
 			});
 	};
 
 	self.meetingSearch = function(cb=null) {
-		if (self.config['changes_start_date']) {
-			if (Array.isArray(self.config['changes_start_date'])) {
-				self.config['changes_start_date'] =moment().subtract(self.config['changes_start_date'][0], self.config['changes_start_date'][1]).format('YYYY-MM-DD')
-			}
-			self.config.grouping_buttons = [
-				{'title': 'Changes', 'field': 'change_type'},
-			];
-			self.config.view_by = 'change_type';
-			self.config.has_cites = false;
-			self.config.include_weekday_button = false;
-			self.config.include_cities = false;
-			self.config.show_map = false;
-			self.config.map_page = false;
-			return self.getChanges(cb);
-		}
 		let url = '/client_interface/jsonp/?switcher=GetSearchResults&get_used_formats&lang_enum=' + self.config['short_language'];
 
 		if (self.config['formats']) {
@@ -266,11 +268,22 @@ function Crouton(config) {
 			});
 		}
 	}
+	self.searchChanges = function(cb=null) {
+		self.getChanges(function (changedMeetings) {
+			self.meetingData = changedMeetings;
+			cb && cb();
+			self.fireReady();
+		});
+	};
 	self.getChanges = function(cb=null) {
 		if (!self.config['changes_start_date']) {
-			return new Promise(function(resolve, reject) {
-				resolve([]);
-			});
+			self.config['changes_start_date'] = moment().subtract(30, 'days').format('YYYY-MM-DD');
+		}
+		if ((typeof self.config['changes_start_date'] === 'string') && self.config['changes_start_date'].substring(0, 1) === '-') {
+			self.config['changes_start_date'] = moment().subtract(parseInt(self.config['changes_start_date'].substring(1)), 'days').format('YYYY-MM-DD');
+		}
+		else if (Array.isArray(self.config['changes_start_date'])) {
+			self.config['changes_start_date'] =moment().subtract(self.config['changes_start_date'][0], self.config['changes_start_date'][1]).format('YYYY-MM-DD')
 		}
 		let url = '/client_interface/jsonp/?switcher=GetChanges&start_date=' + self.config['changes_start_date'];
 		if (self.config['service_body'].length > 0) {
@@ -322,7 +335,7 @@ function Crouton(config) {
 			newMeetings.forEach(function(meeting, id) { meeting['change_type'] = 'new'; });
 			changedMeetings.forEach(function(meeting, id) { meeting['change_type'] = 'changed'; });
 			deletedMeetings.forEach(function(meeting, id) { meeting['change_type'] = 'deleted'; });
-			self.meetingData = [...newMeetings.values(), ...changedMeetings.values(), ...deletedMeetings.values()].sort(function(a, b) {
+			const allChanges = [...newMeetings.values(), ...changedMeetings.values(), ...deletedMeetings.values()].sort(function(a, b) {
 				let dayA = a['weekday_tinyint'];
 				let dayB = b['weekday_tinyint'];
 				if (dayA !== dayB) {
@@ -332,7 +345,7 @@ function Crouton(config) {
 				let timeB = b['start_time'];
 				return timeB > timeA ? 1 : (timeB < timeA ? -1 : 0);
 			});
-			self.meetingData.forEach(function(meeting) {
+			allChanges.forEach(function(meeting) {
 				if (meeting['formats']) {
 					meeting['format_shared_id_list'] = meeting['formats'].reduce(function(prev, format) {
 						const f = self.formatsData.find((f) => f['key_string'] === format);
@@ -348,8 +361,7 @@ function Crouton(config) {
 				}
 				meeting['comments'] = meeting['comments'] || '';
 			});
-			cb && cb();
-			self.fireReady();
+			cb && cb(allChanges);;
 		});
 	}
 	self.readyListener = [];
@@ -1129,12 +1141,29 @@ function Crouton(config) {
 		}
 		return 'bmlt-location-search';
 	}
+	self.changesTable = function(cb = null) {
+		self.config.grouping_buttons = [
+			{'title': 'Changes', 'field': 'change_type'},
+		];
+		self.config.view_by = 'change_type';
+		self.config.has_cites = false;
+		self.config.include_weekday_button = false;
+		self.config.include_cities = false;
+		self.config.show_map = false;
+		self.config.map_page = false;
+		return self.searchChanges(cb);
+	}
+	// This is the main entry point for the crouton.  For [bmlt_tabs] and [bmlt_map] shortcodes, this is where the meetings are loaded.
 	if (typeof window.croutonMap === 'undefined') {
 		window.croutonMap = new MeetingMap(self.config);
 		if (self.config['map_search']) self.searchMap();
+		else if (self.config['changes_table']) self.changesTable();
 		else self.meetingSearch();
 	}
-	else if (!window.croutonMap.hasMapSearch()) self.meetingSearch();
+	else if (!window.croutonMap.hasMapSearch()) {
+		if (self.config['changes_table']) self.changesTable();
+		else self.meetingSearch();
+	}
 }
 
 Crouton.prototype.setConfig = function(config) {

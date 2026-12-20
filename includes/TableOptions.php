@@ -79,6 +79,8 @@ if (!class_exists("Crouton\TableOptions")) {
             'groups' => false,
             'details_table' => false,
             'custom_translations' => "",
+            'changes_start_date' => false,
+            'changes_table' => false,
         );
         public function getOptions(): array
         {
@@ -169,9 +171,6 @@ if (!class_exists("Crouton\TableOptions")) {
                 if (!isset($this->options[$key])) {
                     $this->options[$key] = $value;
                 }
-            }
-            if (!isset($this->options['changes_start_date'])) {
-                $this->options['changes_start_date'] = false;
             }
             require_once(__DIR__."/MapOptions.php");
             $this->map = new MapOptions();

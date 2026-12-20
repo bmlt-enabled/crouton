@@ -90,7 +90,9 @@ function CroutonHandlebarsExtensions() {
 		crouton_Handlebars.registerHelper('isNotTemporarilyClosed', function(data, options) {
 			return !getFormats(data).includes(getMasterFormatId('TC', data)) ? getTrueResult(options, this) : getFalseResult(options, this);
 		});
-
+		crouton_Handlebars.registerHelper('isNew', function(data, options) {
+			return this['change_type'] === 'new' ? getTrueResult(options, this) : getFalseResult(options, this);
+		});
 		/**
 		 * Assumes consistent set of venue type formats (enforced for newly edited meetings in root server 2.16.0 or greater)
 		 */
