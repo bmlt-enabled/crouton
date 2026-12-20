@@ -596,6 +596,16 @@ function Crouton(config) {
 			meetingCount = showingNow.length;
 			addLive = function(id) {return id+"-live"};
 		}
+		if (self.config['changes_start_date']) {
+			let showingMeetings = showingNow ? self.meetingData.filter((m) => showingNow.includes(m.id_bigint)) : self.meetingData;
+			const newCount = showingMeetings.filter((m) => m.change_type === 'new').length;
+			const changedCount = showingMeetings.filter((m) => m.change_type === 'changed').length;
+			const deletedCount = showingMeetings.filter((m) => m.change_type === 'deleted').length;
+			jQuery(addLive('#bmlt_tabs_new_meeting_count')).text(newCount);
+			jQuery(addLive('#bmlt_tabs_changed_meeting_count')).text(changedCount);
+			jQuery(addLive('#bmlt_tabs_deleted_meeting_count')).text(deletedCount);
+		}
+
 		self.showingNowCount = meetingCount;
 		jQuery(".crouton_root_service_body").each(function() {
 			let text = "";

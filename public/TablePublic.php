@@ -61,6 +61,18 @@ if (!class_exists("Crouton\TablePublic")) {
                 &$this,
                 "changesStartDate"
             ));
+            add_shortcode('new_meeting_count', array(
+                &$this,
+                "newMeetingCount"
+            ));
+            add_shortcode('changed_meeting_count', array(
+                &$this,
+                "changedMeetingCount"
+            ));
+            add_shortcode('deleted_meeting_count', array(
+                &$this,
+                "deletedMeetingCount"
+            ));
             add_shortcode('root_service_body', array(
                 &$this,
                 "rootServiceBody"
@@ -359,6 +371,38 @@ if (!class_exists("Crouton\TablePublic")) {
             }
 
             return "<span id='bmlt_tabs_changes_start_date'>Fetching...</span>";
+        }
+        public function deletedMeetingCount($atts)
+        {
+            if (isset($_GET['meeting-id'])) {
+                return '';
+            }
+            $live = '';
+            if (is_array($atts) && isset($atts['live']) && $atts['live']=='1') {
+                $live = "-live";
+            }
+            return "<span id='bmlt_tabs_deleted_meeting_count$live'>Fetching...</span>";
+        }
+        public function newMeetingCount($atts)
+        {
+            if (isset($_GET['meeting-id'])) {
+                return '';
+            }            $live = '';
+            if (is_array($atts) && isset($atts['live']) && $atts['live']=='1') {
+                $live = "-live";
+            }
+            return "<span id='bmlt_tabs_new_meeting_count$live'>Fetching...</span>";
+        }
+        public function changedMeetingCount($atts)
+        {
+            if (isset($_GET['meeting-id'])) {
+                return '';
+            }
+            $live = '';
+            if (is_array($atts) && isset($atts['live']) && $atts['live']=='1') {
+                $live = "-live";
+            }
+            return "<span id='bmlt_tabs_changed_meeting_count$live'>Fetching...</span>";
         }
         public function rootServiceBody($atts)
         {

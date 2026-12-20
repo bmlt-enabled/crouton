@@ -22,6 +22,9 @@
             	<li><code>[group_count]</code></li>
             	<li><code>[service_body_names]</code></li>
 				<li><code>[changes_start_date]</code></li>
+				<li><code>[new_meeting_count]</code></li>
+				<li><code>[changed_meeting_count]</code></li>
+				<li><code>[deleted_meeting_count]</code></li>
 				<li><code>[bmlt_handlebar]</code></li>
 			</ul>
 			The shortcode <code>[root_service_body]</code> can be used to display the name (or other field) of the root service body.  This is particularly useful when the root service body is specified in the query string of the URL, allowing the meeting list to be titled based on the name or description of the service body.
