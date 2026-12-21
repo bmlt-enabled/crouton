@@ -79,6 +79,8 @@ if (!class_exists("Crouton\TableOptions")) {
             'groups' => false,
             'details_table' => false,
             'custom_translations' => "",
+            'changes_start_date' => false,
+            'changes_table' => false,
         );
         public function getOptions(): array
         {

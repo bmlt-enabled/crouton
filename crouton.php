@@ -4,8 +4,8 @@ Plugin Name:  crouton
 Plugin URI:   https://wordpress.org/plugins/crouton/
 Description:  A tabbed based display for showing meeting information.
 Author:       bmlt-enabled
-Author URI:   https://bmlt.app
-Version:      4.3.10
+Author URI:   https://bmltproject.org
+Version:      4.4.0
 Text Domain:  crouton
 Domain Path:  /languages
 License:      GPL-2.0+

@@ -21,7 +21,7 @@ function Crouton(config) {
 	self.distanceTabAllowed = false;
 	self.favoritesOn = false;
 	self.config = {
-		version: '4.3.10',             // CroutonJS version for debugging
+		version: '4.4.0',             // CroutonJS version for debugging
 		on_complete: null,            // Javascript function to callback when data querying is completed.
 		root_server: null,			  // The root server to use.
 		placeholder_id: "bmlt-tabs",  // The DOM id that will be used for rendering
@@ -110,6 +110,8 @@ function Crouton(config) {
 		groups: false,
 		details_table: false,
 		focusedMeetingPopupZoomLevel: 14,
+		changes_start_date: false,
+		changes_table: false,
 	};
 
 	self.setConfig(config);
@@ -197,6 +199,22 @@ function Crouton(config) {
 				if (data.length === 2) {
 					self.meetingData = self.meetingData.concat(data[1]['meetings']);
 				}
+				if (self.config['changes_start_date']) {
+					self.getChanges(function(changedMeetings) {
+						changedMeetings.forEach(function(meeting) {
+							const found = self.meetingData.find((m) => m.id_bigint === meeting.id_bigint);
+							if (found) {
+								found.change_type = meeting.change_type;
+								if (meeting.change_details) {
+									found.change_details = meeting.change_details;
+								}
+							}
+						});
+						cb && cb();
+						self.fireReady();
+					});
+					return;
+				}
 				cb && cb();
 				self.fireReady();
 			});
@@ -249,6 +267,102 @@ function Crouton(config) {
 				self.fireReady();
 			});
 		}
+	}
+	self.searchChanges = function(cb=null) {
+		self.getChanges(function (changedMeetings) {
+			self.meetingData = changedMeetings;
+			cb && cb();
+			self.fireReady();
+		});
+	};
+	self.getChanges = function(cb=null) {
+		if (!self.config['changes_start_date']) {
+			self.config['changes_start_date'] = moment().subtract(30, 'days').format('YYYY-MM-DD');
+		}
+		if ((typeof self.config['changes_start_date'] === 'string') && self.config['changes_start_date'].substring(0, 1) === '-') {
+			self.config['changes_start_date'] = moment().subtract(parseInt(self.config['changes_start_date'].substring(1)), 'days').format('YYYY-MM-DD');
+		}
+		else if (Array.isArray(self.config['changes_start_date'])) {
+			self.config['changes_start_date'] =moment().subtract(self.config['changes_start_date'][0], self.config['changes_start_date'][1]).format('YYYY-MM-DD')
+		}
+		let url = '/client_interface/jsonp/?switcher=GetChanges&start_date=' + self.config['changes_start_date'];
+		if (self.config['service_body'].length > 0) {
+			url += '&service_body_id=' + self.config['service_body'][0];
+		}
+		const url2 = '/client_interface/jsonp/?switcher=GetFormats&lang_enum=' + self.config['short_language'];
+		const promises = [fetchJsonp(this.config['root_server'] + url).then(function(response) { return response.json(); }),
+						  fetchJsonp(this.config['root_server'] + url2).then(function(response) { return response.json(); })];
+		return Promise.all(promises)
+			.then(function(data) {
+				const newMeetings = new Map();
+				const changedMeetings = new Map();
+				const deletedMeetings = new Map();
+				const changes = data[0].sort(function(a, b) {
+					return parseInt(a['date_int']) - parseInt(b['date_int']);
+				});
+				self.formatsData = data[1];
+				changes.forEach(function(change) {
+					switch (change['change_type']) {
+						case 'comdef_change_type_new':
+							newMeetings.set(change['meeting_id'], change['json_data']['after']);
+							break;
+						case 'comdef_change_type_change':
+							if (newMeetings.has(change['meeting_id'])) {
+								// stays a new meeting, just update the data
+								newMeetings.set(change['meeting_id'], change['json_data']['after']);
+							} else {
+								const details = changedMeetings.has(change['meeting_id']) ? changedMeetings.get(change['meeting_id'])['change_details'] : [];
+								details.push(change['details']);
+								change['json_data']['after']['change_details'] = details;
+								changedMeetings.set(change['meeting_id'], change['json_data']['after']);
+							}
+							break;
+						case 'comdef_change_type_delete':
+							if (newMeetings.has(change['meeting_id'])) {
+								// like it never existed
+								newMeetings.delete(change['meeting_id']);
+								break;
+							}
+							if (changedMeetings.has(change['meeting_id'])) {
+								changedMeetings.delete(change['meeting_id']);
+							}
+							deletedMeetings.set(change['meeting_id'], change['json_data']['before']);
+							break;
+						default:
+							break;
+					}
+				});
+			newMeetings.forEach(function(meeting, id) { meeting['change_type'] = 'new'; });
+			changedMeetings.forEach(function(meeting, id) { meeting['change_type'] = 'changed'; });
+			deletedMeetings.forEach(function(meeting, id) { meeting['change_type'] = 'deleted'; });
+			const allChanges = [...newMeetings.values(), ...changedMeetings.values(), ...deletedMeetings.values()].sort(function(a, b) {
+				let dayA = a['weekday_tinyint'];
+				let dayB = b['weekday_tinyint'];
+				if (dayA !== dayB) {
+					return dayB - dayA;
+				}
+				let timeA = a['start_time'];
+				let timeB = b['start_time'];
+				return timeB > timeA ? 1 : (timeB < timeA ? -1 : 0);
+			});
+			allChanges.forEach(function(meeting) {
+				if (meeting['formats']) {
+					meeting['format_shared_id_list'] = meeting['formats'].reduce(function(prev, format) {
+						const f = self.formatsData.find((f) => f['key_string'] === format);
+						if (f) {
+							return prev + (prev ? ',' : '') + f['id'];
+						}
+						return prev;
+					}, '');
+					meeting['formats'] = meeting['formats'].join(',');
+				} else {
+					meeting['format_shared_id_list'] = '';
+					meeting['formats'] = '';
+				}
+				meeting['comments'] = meeting['comments'] || '';
+			});
+			cb && cb(allChanges);;
+		});
 	}
 	self.readyListener = [];
 	/**
@@ -494,6 +608,16 @@ function Crouton(config) {
 			meetingCount = showingNow.length;
 			addLive = function(id) {return id+"-live"};
 		}
+		if (self.config['changes_start_date']) {
+			let showingMeetings = showingNow ? self.meetingData.filter((m) => showingNow.includes(m.id_bigint)) : self.meetingData;
+			const newCount = showingMeetings.filter((m) => m.change_type === 'new').length;
+			const changedCount = showingMeetings.filter((m) => m.change_type === 'changed').length;
+			const deletedCount = showingMeetings.filter((m) => m.change_type === 'deleted').length;
+			jQuery(addLive('#bmlt_tabs_new_meeting_count')).text(newCount);
+			jQuery(addLive('#bmlt_tabs_changed_meeting_count')).text(changedCount);
+			jQuery(addLive('#bmlt_tabs_deleted_meeting_count')).text(deletedCount);
+		}
+
 		self.showingNowCount = meetingCount;
 		jQuery(".crouton_root_service_body").each(function() {
 			let text = "";
@@ -506,6 +630,7 @@ function Crouton(config) {
 			jQuery(this).text(text);
 		});
 		jQuery(addLive('#bmlt_tabs_meeting_count')).text(meetingCount);
+		jQuery(addLive('#bmlt_tabs_changes_start_date')).text(self.config['changes_start_date'] ? self.config['changes_start_date'] : '');
 		jQuery(addLive('#bmlt_tabs_group_count')).each(function(){
 			const filteredMeetings = (showingNow!==null) ? self.meetingData.filter((m) => showingNow.includes(m.id_bigint)) : self.meetingData;
 			const groups = self.config.groups ? filteredMeetings : self.convertToGroups([...filteredMeetings]);
@@ -734,12 +859,11 @@ function Crouton(config) {
 			meetingData[m]['venue_type'] = parseInt(meetingData[m]['venue_type']);
 			meetingData[m]['venue_type_name'] = getVenueTypeName(meetingData[m]);
 			meetingData[m]['formats_expanded'] = formats_expanded.sortByKey('name');
-			const addressParts = [
-				meetingData[m]['location_street'],
-				meetingData[m]['location_municipality'].trim(),
-				meetingData[m]['location_province'].trim(),
-				meetingData[m]['location_postal_code_1'].trim()
-			].filter((value)=>value!=="");
+			const addressParts = [];
+			if (meetingData[m]['location_street']) addressParts.push(meetingData[m]['location_street'].trim());
+			if (meetingData[m]['location_municipality']) addressParts.push(meetingData[m]['location_municipality'].trim());
+			if (meetingData[m]['location_province']) addressParts.push(meetingData[m]['location_province'].trim());
+			if (meetingData[m]['location_postal_code_1']) addressParts.push(meetingData[m]['location_postal_code_1'].trim());
 			meetingData[m]['formatted_address'] = addressParts.join(", ");
 			meetingData[m]['formatted_location_info'] =
 				meetingData[m]['location_info'] != null
@@ -1017,12 +1141,29 @@ function Crouton(config) {
 		}
 		return 'bmlt-location-search';
 	}
+	self.changesTable = function(cb = null) {
+		self.config.grouping_buttons = [
+			{'title': 'Changes', 'field': 'change_type'},
+		];
+		self.config.view_by = 'change_type';
+		self.config.has_cites = false;
+		self.config.include_weekday_button = false;
+		self.config.include_cities = false;
+		self.config.show_map = false;
+		self.config.map_page = false;
+		return self.searchChanges(cb);
+	}
+	// This is the main entry point for the crouton.  For [bmlt_tabs] and [bmlt_map] shortcodes, this is where the meetings are loaded.
 	if (typeof window.croutonMap === 'undefined') {
 		window.croutonMap = new MeetingMap(self.config);
 		if (self.config['map_search']) self.searchMap();
+		else if (self.config['changes_table']) self.changesTable();
 		else self.meetingSearch();
 	}
-	else if (!window.croutonMap.hasMapSearch()) self.meetingSearch();
+	else if (!window.croutonMap.hasMapSearch()) {
+		if (self.config['changes_table']) self.changesTable();
+		else self.meetingSearch();
+	}
 }
 
 Crouton.prototype.setConfig = function(config) {
@@ -1366,6 +1507,17 @@ Crouton.prototype.render = function(doMeetingMap = false, fitBounds=true) {
 							groupingButtonsDataSorted[groupByName][self.localization.getWord('Sorted by Distance')].group = [...self.meetingData].filter(m => m.venue_type != 2);
 						}
 						groupingButtonsDataSorted[groupByName][self.localization.getWord('Sorted by Distance')].accordionState = 'non-collapsable';
+						continue;
+					} else if (groupByName.startsWith('change_type')) {
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('New Meetings')] = {};
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('New Meetings')].group = groupingButtonsData[groupByName]['new'];
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('New Meetings')].accordionState = '';
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Meetings Ended')] = {};
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Meetings Ended')].group = groupingButtonsData[groupByName]['deleted'];
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Meetings Ended')].accordionState = 'closed strikethrough';
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Updated Meetings')] = {};
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Updated Meetings')].group = groupingButtonsData[groupByName]['changed'];
+						groupingButtonsDataSorted[groupByName][self.localization.getWord('Updated Meetings')].accordionState = 'closed';
 						continue;
 					}
 					var sortKey = [];

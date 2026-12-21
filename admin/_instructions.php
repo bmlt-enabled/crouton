@@ -12,6 +12,8 @@
 				<li><code>[bmlt_map]</code> -- generates a map-based interface suitible for mobile devices.  Queries to the BMLT database, along with the available filters, are control by the usual <code>[bmlt_tabs]</code> parameters.</li>
 				<li><code>[crouton_tabs]</code> -- generates a table-based interface from which geographic (text search or device location) queries can be made. See "Map Search" below for details.</li>
 				<li><code>[init_crouton]</code> -- Do not generate a list, but make the seach results available for the summary shortcodes listed below.</li>
+				<li><code>[bmlt_changes]</code> -- Rather that reading the current meetings, this shortcode displays a list of recent changes.</li>
+			</ul></li>
 			</ul></li>
 			<li><p><b>Secondary Shortcodes</b><p>
 			<p>These shortcodes can be used to place additional/summary info about the meetings</p>
@@ -19,6 +21,10 @@
 				<li><code>[meeting_count]</code></li>
             	<li><code>[group_count]</code></li>
             	<li><code>[service_body_names]</code></li>
+				<li><code>[changes_start_date]</code></li>
+				<li><code>[new_meeting_count]</code></li>
+				<li><code>[changed_meeting_count]</code></li>
+				<li><code>[deleted_meeting_count]</code></li>
 				<li><code>[bmlt_handlebar]</code></li>
 			</ul>
 			The shortcode <code>[root_service_body]</code> can be used to display the name (or other field) of the root service body.  This is particularly useful when the root service body is specified in the query string of the URL, allowing the meeting list to be titled based on the name or description of the service body.
@@ -37,11 +43,11 @@
 		<p>You can override any shortcode value.  You can also use two special values `this_title` and `sub_title` to set titles on your querystring to reuse a page easily.  Note: this only works for Wordpress based crouton, not croutonjs.
         <p>Please study the following URLs to get acquainted with the URL parameter structure.</p>
 		<p><strong>Meetings for One Area.</strong></p>
-		<p><a target="_blank" href="https://bmlt.app/crouton-sample/?root_server=https://bmlt.sezf.org/main_server&service_body=44&this_title=Crossroads%20Area%20Meetings">https://bmlt.app/crouton-sample/?<span style="color:red;">root_server</span>=https://bmlt.sezf.org/main_server&<span style="color:red;">service_body</span>=44&<span style="color:red;">this_title</span>=Crossroads%20Area%20Meetings</a></p>
+		<p><a target="_blank" href="https://bmltproject.org/crouton-sample/?root_server=https://bmlt.sezf.org/main_server&service_body=44&this_title=Crossroads%20Area%20Meetings">https://bmltproject.org/crouton-sample/?<span style="color:red;">root_server</span>=https://bmlt.sezf.org/main_server&<span style="color:red;">service_body</span>=44&<span style="color:red;">this_title</span>=Crossroads%20Area%20Meetings</a></p>
 		<p><strong>Meetings for Two (or more) Areas.</strong></p>
-		<p><a target="_blank" href="https://bmlt.app/crouton-sample/?root_server=https://bmlt.sezf.org/main_server&service_body=44,45&this_title=Crossroads%20Area%20and%20Down%20East%20Area">https://bmlt.app/crouton-sample/?<span style="color:red;">root_server</span>=https://bmlt.sezf.org/main_server&<span style="color:red;">service_body</span>=44,45&<span style="color:red;">this_title</span>=Crossroads%20Area%20and%20Down%20East%20Area%20Meetings</a></p>
+		<p><a target="_blank" href="https://bmltproject.org/crouton-sample/?root_server=https://bmlt.sezf.org/main_server&service_body=44,45&this_title=Crossroads%20Area%20and%20Down%20East%20Area">https://bmltproject.org/crouton-sample/?<span style="color:red;">root_server</span>=https://bmlt.sezf.org/main_server&<span style="color:red;">service_body</span>=44,45&<span style="color:red;">this_title</span>=Crossroads%20Area%20and%20Down%20East%20Area%20Meetings</a></p>
 		<p><strong>Meetings for One Region.</strong></p>
-		<p><a target="_blank" href="https://bmlt.app/crouton-sample/?root_server=https://bmlt.sezf.org/main_server&service_body_parent=43&this_title=North%20Carolina%20Region%20Meetings">https://bmlt.app/crouton-sample/?<span style="color:red;">root_server</span>=https://bmlt.sezf.org/main_server&<span style="color:red;">service_body_parent</span>=43&<span style="color:red;">this_title</span>=North%20Carolina%2-Region%20Meetings</a></p>
+		<p><a target="_blank" href="https://bmltproject.org/crouton-sample/?root_server=https://bmlt.sezf.org/main_server&service_body_parent=43&this_title=North%20Carolina%20Region%20Meetings">https://bmltproject.org/crouton-sample/?<span style="color:red;">root_server</span>=https://bmlt.sezf.org/main_server&<span style="color:red;">service_body_parent</span>=43&<span style="color:red;">this_title</span>=North%20Carolina%2-Region%20Meetings</a></p>
 		<p><em>Title, meeting and group count have unique CSS classes that can be used for custom styling.</em></p>
 	</div>
 	<h3 class="help-accordian"><strong>Root Server</strong></h3>
@@ -191,7 +197,7 @@
         <p>You can specify the maximum zoom level at which clustering is enabled, 15 is the default. This may be desirable with smaller data sets in which you don't want to cluster at all.</p>
         <p><strong>[bmlt_tabs show_map="1" max_zoom_level="7"]</strong></p>
 		<p>Crouton allows the user to choose between a variety of map providers, including Google and OSM.  A list of compatible providers is available <a href="https://leaflet-extras.github.io/leaflet-providers/preview/">here.</a></p>
-        <p><em>If you choose Google as your provider, the Google API Key must be entered on the crouton settings page. You must have the 'Google Maps JavaScript API' enabled on your key. For more information on setting up and configuring a Google Maps API key check out this blog article <a target="_blank" href="https://bmlt.app/google-api-key/">https://bmlt.app/google-api-key/</a></em></p>
+        <p><em>If you choose Google as your provider, the Google API Key must be entered on the crouton settings page. You must have the 'Google Maps JavaScript API' enabled on your key. For more information on setting up and configuring a Google Maps API key check out this blog article <a target="_blank" href="https://bmltproject.org/google-api-key/">https://bmltproject.org/google-api-key/</a></em></p>
 		<p>OSM does not require an API Key.</p>
     </div>
 	<h3 class="help-accordian"><strong>Companion Map as Filter</strong></h3>

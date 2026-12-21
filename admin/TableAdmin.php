@@ -8,6 +8,7 @@ if (! defined('WPINC')) {
 if (!class_exists("Crouton\TableAdmin")) {
     class TableAdmin
     {
+        const DONATE_URL = 'https://bmltproject.org/donate/';
         private TableOptions $crouton;
         private string $hook = 'bmlt-enabled-crouton';
         private array $themes = [
@@ -56,6 +57,7 @@ if (!class_exists("Crouton\TableAdmin")) {
             add_action("admin_menu", array(&$this, "adminMenuLink"));
             add_action("BmltEnabled_Submenu", array(&$this, "adminSubmenuLink"));
             add_action("init", array(&$this, "loadTextDomain"));
+            add_filter('plugin_row_meta', array(&$this, 'pluginRowMeta'), 10, 2);
         }
         private $menu_created = false;
         public function loadTextDomain()
@@ -128,6 +130,16 @@ if (!class_exists("Crouton\TableAdmin")) {
                 null
             );
             do_action('BmltEnabled_Submenu', $slug);
+        }
+        /**
+         * Add a "Donate" link to the plugin's row meta on the Plugins page.
+         */
+        public function pluginRowMeta(array $links, string $file): array
+        {
+            if (plugin_basename(dirname(__DIR__) . '/bmlt-meeting-list.php') === $file) {
+                $links[] = '<a href="' . esc_url(self::DONATE_URL) . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Donate', 'bread') . '</a>';
+            }
+            return $links;
         }
         /**
          * Adds settings/options page
@@ -701,7 +713,7 @@ if (!class_exists("Crouton\TableAdmin")) {
                     <div id="crouton-translations">
                         <div style="padding: 0 15px;" class="postbox">
                             <p>
-                                This section allows you to adjust the translations used in the frontend display. Please also send corrections to help@bmlt.app.
+                                This section allows you to adjust the translations used in the frontend display. Please also send corrections to help@bmltproject.org.
                                 <br/>
                                 You can download a CSV of the current translations for your configured language, edit them as needed, and upload custom translations.
                                 The uploaded file should be in the same format as the downloaded file, using a semicolon (;) as a separator and using UTF-8 encoding. The first row should be a header row

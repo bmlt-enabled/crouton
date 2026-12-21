@@ -33,6 +33,10 @@ if (!class_exists("Crouton\TablePublic")) {
                 &$this,
                 "replaceShortcodeWithStandardTags"
             ));
+            add_shortcode('bmlt_changes', array(
+                &$this,
+                "replaceShortcodeWithStandardTags"
+            ));
             add_shortcode('bmlt_map', array(
                 &$this,
                 "replaceShortcodeWithStandardTags"
@@ -52,6 +56,22 @@ if (!class_exists("Crouton\TablePublic")) {
             add_shortcode('service_body_names', array(
                 &$this,
                 "serviceBodyNames"
+            ));
+            add_shortcode('changes_start_date', array(
+                &$this,
+                "changesStartDate"
+            ));
+            add_shortcode('new_meeting_count', array(
+                &$this,
+                "newMeetingCount"
+            ));
+            add_shortcode('changed_meeting_count', array(
+                &$this,
+                "changedMeetingCount"
+            ));
+            add_shortcode('deleted_meeting_count', array(
+                &$this,
+                "deletedMeetingCount"
             ));
             add_shortcode('root_service_body', array(
                 &$this,
@@ -167,7 +187,7 @@ if (!class_exists("Crouton\TablePublic")) {
             $post_to_check = get_post(get_the_ID());
             $post_content = $post_to_check->post_content ?? '';
             $post_content = apply_filters('Crouton_post_content', $post_content);
-            $tags = ['bmlt_tabs', 'bmlt_map', 'crouton_map', 'crouton_tabs', 'bmlt_handlebar', 'init_crouton'];
+            $tags = ['bmlt_tabs', 'bmlt_map', 'crouton_map', 'crouton_tabs', 'bmlt_handlebar', 'init_crouton', 'bmlt_changes'];
             preg_match_all('/' . get_shortcode_regex($tags) . '/', $post_content, $matches, PREG_SET_ORDER);
             if (empty($matches)) {
                 return '';
@@ -201,6 +221,14 @@ if (!class_exists("Crouton\TablePublic")) {
                             $atts = ["has_venues" => "0"];
                         }
                         $script = $this->renderMap($atts, false);
+                        break;
+                    case 'bmlt_changes':
+                        $atts = shortcode_parse_atts($shortcode[3]);
+                        if (!isset($atts['changes_start_date'])) {
+                            $atts['changes_start_date'] = ["1", "month"];
+                        }
+                        $atts['changes_table'] = true;
+                        $script = $this->renderTable($atts);
                         break;
                     case 'bmlt_handlebar':
                         $script = $this->handlebarFooterScript();
@@ -336,6 +364,46 @@ if (!class_exists("Crouton\TablePublic")) {
                 $live = "-live";
             }
             return "<span id='bmlt_tabs_service_body_names$live'>Fetching...</span>";
+        }
+        public function changesStartDate($atts)
+        {
+            if (isset($_GET['meeting-id'])) {
+                return '';
+            }
+
+            return "<span id='bmlt_tabs_changes_start_date'>Fetching...</span>";
+        }
+        public function deletedMeetingCount($atts)
+        {
+            if (isset($_GET['meeting-id'])) {
+                return '';
+            }
+            $live = '';
+            if (is_array($atts) && isset($atts['live']) && $atts['live']=='1') {
+                $live = "-live";
+            }
+            return "<span id='bmlt_tabs_deleted_meeting_count$live'>Fetching...</span>";
+        }
+        public function newMeetingCount($atts)
+        {
+            if (isset($_GET['meeting-id'])) {
+                return '';
+            }            $live = '';
+            if (is_array($atts) && isset($atts['live']) && $atts['live']=='1') {
+                $live = "-live";
+            }
+            return "<span id='bmlt_tabs_new_meeting_count$live'>Fetching...</span>";
+        }
+        public function changedMeetingCount($atts)
+        {
+            if (isset($_GET['meeting-id'])) {
+                return '';
+            }
+            $live = '';
+            if (is_array($atts) && isset($atts['live']) && $atts['live']=='1') {
+                $live = "-live";
+            }
+            return "<span id='bmlt_tabs_changed_meeting_count$live'>Fetching...</span>";
         }
         public function rootServiceBody($atts)
         {

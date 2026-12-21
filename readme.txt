@@ -5,7 +5,8 @@ Tags: narcotics anonymous, meeting list, recovery, bmlt
 Requires at least: 4.0
 Requires PHP: 8.0
 Tested up to: 7.0
-Stable tag: 4.3.10
+Stable tag: 4.4.0
+Donate link: https://bmltproject.org/donate/
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 crouton provides a UI and more for view recovery meetings as stored in a Basic Meeting List Toolbox (BMLT) database.
@@ -33,9 +34,12 @@ This plugin provides shortcodes to view the meetings as a table, a map or insert
 
 == Screenshots ==
 
-https://demo.bmlt.app/crouton
+https://demo.bmltproject.org/crouton
 
 == Changelog ==
+
+= 4.4.0 =
+* New shortcode [bmlt_changes] to view new, deleted and updated meetings.
 
 = 4.3.10 =
 * Fixes to geocoding
