@@ -72,7 +72,12 @@ function CroutonLocalization(language) {
 			"favorites": "المفضلة",
 			"choose one": "اختر واحدا",
 			"widen search": "البحث الواسع",
-			"cancel search": "إلغاء البحث"
+			"cancel search": "إلغاء البحث",
+			"change details": "اجتماعات",
+			"new meetings": "New Meetings",
+			"updated meetings": "Updated Meetings",
+			"meetings ended": "Deleted Meetings",
+			"new meeting": "New Meeting",
 		},
 		"cs": {
 			"days_of_the_week": ["", "Neděle", "Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota"],
@@ -143,6 +148,11 @@ function CroutonLocalization(language) {
 			"choose one": "Vyberte si jedno:",
 			"widen search": "Rozšířit vyhledávání",
 			"cancel search": "Zrušit vyhledávání",
+			"change details": "Change Details",
+			"new meetings": "New Meetings",
+			"updated meetings": "Updated Meetings",
+			"meetings ended": "Deleted Meetings",
+			"new meeting": "New Meeting",
 		},
 		"da-DK": {
 			"days_of_the_week": ["", "Søndag", "Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag"],
@@ -789,6 +799,11 @@ function CroutonLocalization(language) {
 			"choose one": "Select one:",
 			"widen search": "Widen Search",
 			"cancel search": "Cancel Search",
+			"change details": "Change Details",
+			"new meetings": "New Meetings",
+			"updated meetings": "Updated Meetings",
+			"meetings ended": "Deleted Meetings",
+			"new meeting": "New Meeting",
 		},
 		"es-US": {
 			"days_of_the_week": ["", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],

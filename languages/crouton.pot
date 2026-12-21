@@ -211,7 +211,7 @@ msgid ""
 msgstr ""
 
 #. Author URI of the plugin
-msgid "https://bmlt.app"
+msgid "https://bmltproject.org"
 msgstr ""
 
 #. URI of the plugin

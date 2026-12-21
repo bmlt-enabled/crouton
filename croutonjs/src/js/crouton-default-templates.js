@@ -57,9 +57,11 @@ var croutonDefaultTemplates = {
 		<br/>
 		{{#isUpdate this}}
 			<h4>{{getWord "Change Details"}}</h4>
+			<ul>
 			{{#each this.change_details}}
-				<div class="change-detail">{{this}}</div>
+				<li class="change-detail">{{this}}</li>
 			{{/each}}
+			</ul>
 			<br/>
 		{{/isUpdate}}
         <h4>{{getWord "Contact"}}</h4>
@@ -82,7 +84,7 @@ var croutonDefaultTemplates = {
 	</div>
 	`,
 	meeting_times_template: `
-		{{#isNew this}}<div aria-hidden='true' style='font-style:bold;'>&#11088;New Meeting</div>{{/isNew}}
+		{{#isNew this}}<div aria-hidden='true' style='font-style:bold;'>&#11088;{{getWord "New Meeting"}}&#11088;</div>{{/isNew}}
 		<div class="bmlt-meeting-day-favorite">
 			<div class="bmlt-day">{{this.formatted_day}}</div>
 			<div class="favorite-icon">{{favoriteIcon this}}</div>

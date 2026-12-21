@@ -230,8 +230,8 @@ msgstr ""
 "را محدود کنید."
 
 #. Author URI of the plugin
-msgid "https://bmlt.app"
-msgstr "https://bmlt.app"
+msgid "https://bmltproject.org"
+msgstr "https://bmltproject.org"
 
 #. URI of the plugin
 msgid "https://wordpress.org/plugins/crouton/"
